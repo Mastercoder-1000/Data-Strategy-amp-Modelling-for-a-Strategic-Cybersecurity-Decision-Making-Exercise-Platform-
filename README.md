@@ -9,9 +9,10 @@ RiskSight is a company that develops cybersecurity exercises for business leader
 Selecting a suitable exercise requires understanding the threats it covers, the
 decisions participants must make, and the possible consequences for the organization.
 
-Developing a complete solution would require more time than available for this course project, 
-as discussed with RiskSight. Our project is a prototype that organizes information from 
-CISA cybersecurity exercise manuals and connects it with data from MITRE ATT&CK.
+Developing a complete solution would require more time than available for this course 
+project, as discussed with RiskSight. Our project is a prototype that organizes 
+information from CISA cybersecurity exercise manuals, connects it with data from 
+MITRE ATT&CK, and recommends suitable exercises.
 
 The project's goals are:
 
@@ -58,15 +59,16 @@ cybersecurity incidents.
 
 Run the numbered notebooks in the following order:
 
-| Notebook | Purpose                                                                   |
-|---|---------------------------------------------------------------------------|
-| `1_cisaFileReading_done.ipynb` | Extracts scenario events and discussion questions from CISA manuals       |
-| `2_mitreFileReading_DONE.ipynb` | Extracts MITRE techniques, mitigations, and relationships                 |
-| `3_GivingEventsThreatLevel-CISA.ipynb` | Assigns threat and business-impact labels to scenario events              |
-| `4_GroupingCisaDataIntoExercises.ipynb` | Combines events and questions into 16 exercises                           |
-| `5_CisaMitreCombining.ipynb` | Connects events to MITRE attack techniques and possible responses         |
-| `6_label_questions.ipynb` | Labels questions by required skill and difficulty using keywords        |
-| `7_recommend_exercises.ipynb` | Recommends exercises and checks the quality of the recommendations |
+| Notebook | Purpose                                                                 |
+|---|-------------------------------------------------------------------------|
+| `1_cisaFileReading_done.ipynb` | Extracts scenario events and discussion questions from CISA manuals     |
+| `2_mitreFileReading_DONE.ipynb` | Extracts MITRE techniques, mitigations, and relationships               |
+| `3_GivingEventsThreatLevel-CISA.ipynb` | Assigns threat and business-impact labels to scenario events            |
+| `4_GroupingCisaDataIntoExercises.ipynb` | Combines events and questions into 16 exercises                         |
+| `5_goal1_scenario_analysis.ipynb` | Checks scenario labels and analyses threats, impacts and response themes       |
+| `6_CisaMitreCombining.ipynb` | 	Connects events to MITRE techniques and possible responses      |
+| `7_label_questions.ipynb` | 	Labels questions by skill and difficulty and compares labelling methods |
+| `8_recommend_exercises.ipynb` |	Recommends exercises and evaluates the recommendations |
 
 ## Methods
 
@@ -83,22 +85,22 @@ and techniques to measures that could help prevent or reduce their effects.
 Each event also has a business impact.
 
 We choose the technique connections manually and provide a written explanation 
-for each choice. We also use TF-IDF text similarity as a simple method for comparison.
+for each choice. We also use TF-IDF as a simple method for comparison.
 
 ### Goal 3: Exercise recommendation
 
 Each exercise has a profile describing its threats and the skills
-and difficulty levels of its discussion questions.
+and difficulty levels of its discussion questions. These features 
+are used to recommend exercises that match the user's requirements.
 
-The recommender scores each exercise based on the proportion of its events 
-and questions that match the requested threat, skill, and difficulty. 
-It uses fixed rules to recommend exercises based on their content.
+The fixed-score recommender ranks exercises based on how well their 
+threats, skills, and difficulty match the request. We compare it with 
+logistic regression and three simpler baselines: random recommendations, 
+most questions first, and threat-only matching.
 
-We compare the recommendations by choosing exercises randomly, placing 
-exercises with more questions first, and matching only by threat type.
-We measure how often a suitable exercise appears in the top three results 
-(Hit@3) and how high suitable exercises appear in the rankings 
-(mean reciprocal rank, or MRR).
+We evaluate the methods using Hit@3 and mean reciprocal rank (MRR). 
+These measure how often the source exercise appears in the top three 
+recommendations and how highly it is ranked.
 
 ## Reproducing the analysis
 
@@ -136,38 +138,33 @@ After generating the prepared data, run:
 
 The app lets users select a scenario package, navigate its events, record
 discussion answers, and download an after-action report. The recommender
-is currently demonstrated in notebook 07 and is not integrated into the app.
+is currently demonstrated in notebook 8 and is not integrated into the app.
 
 ## Main outputs
 
-| File | Contents |
-|---|---|
-| `cisa_classified_events.csv` | Scenario events with threat and impact labels |
-| `cisa_exercises.csv` | Exercise catalogue with event and question links |
-| `cisa_event_techniques.csv` | Event–technique relationships |
-| `cisa_event_mitigations.csv` | Event–technique–mitigation relationships |
-| `scenario_model.csv` | Combined event-level scenario model |
-| `goal2_exercise_model.csv` | Exercise-level summary of techniques, responses, and impacts |
-| `cisa_questions_labeled.csv` | Discussion questions with skill and difficulty labels |
-| `goal3_exercise_dataset.csv` | Readable exercise-level summary for recommendation |
-| `recommender_evaluation.csv` | Recommendation results compared with baselines |
+| File | Contents                                                       |
+|---|----------------------------------------------------------------|
+| `cisa_classified_events.csv` | Scenario events with threat and impact labels                  |
+| `cisa_exercises.csv` | Exercise catalogue with event and question links               |
+| `cisa_event_techniques.csv` | Event–technique relationships                                  |
+| `cisa_event_mitigations.csv` | Event–technique–mitigation relationships                       |
+| `scenario_model.csv` | Combined event-level scenario model                            |
+| `goal2_exercise_model.csv` | Exercise-level summary of techniques, mitigations, and impacts |
+| `cisa_questions_labeled.csv` | Discussion questions with skill and difficulty labels          |
+| `goal3_exercise_dataset.csv` | Readable exercise-level summary for recommendation             |
+| `recommender_evaluation.csv` | Recommendation results compared with baselines                 |
 
 All tables above are stored in `data/processed/`.
 
 ## Current limitations
 
-- The catalogue contains only 16 exercises from eight selected manuals.
-- Threat labels and MITRE mappings involve interpretation and require
-  manual review.
-- Question skill and difficulty labels come from keyword rules. The
-  prepared manual-check sheet has not yet been completed.
-- Question difficulty is a proxy for the thinking required, not a measure
-  of actual participant performance.
-- Recommendation evaluation uses requests generated from the existing
-  questions. Repeated questions and shared source material limit its
-  independence.
-- The project does not yet establish whether real trainers find the
-  recommendations useful.
+- The catalogue contains only 16 exercises from 8 selected manuals.
+- Threat labels and MITRE mappings involve manual interpretation.
+- Question skill and difficulty labels come from keyword rules and 
+  have not yet been fully manually validated.
+- Recommendation evaluation checks whether the source exercise is found, 
+  but does not assess other potentially suitable exercises or usefulness 
+  in real training.
 
 ## Sources
 
