@@ -1,2 +1,9 @@
-streamlit>=1.30.0
+jupyter
 pandas>=2.0.0
+numpy
+matplotlib
+scikit-learn
+python-docx
+requests
+reportlab
+streamlit>=1.30.0
