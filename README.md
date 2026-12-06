@@ -53,7 +53,7 @@ cybersecurity incidents.
 | `notebooks/` | Python notebooks used for data preparation, analysis, and recommendation                  |
 | `figures/` | Exported figures for presenting the results                                               |
 | `app.py` | Prototype app for viewing scenarios and recording answers                                 |
-| `requirements.txt` | Python packages needed to run the app                                    |
+| `requirements.txt` | Python packages needed to run the notebooks and app                                   |
 
 ## Notebooks
 
@@ -66,7 +66,7 @@ Run the numbered notebooks in the following order:
 | `3_GivingEventsThreatLevel-CISA.ipynb` | Assigns threat and business-impact labels to scenario events            |
 | `4_GroupingCisaDataIntoExercises.ipynb` | Combines events and questions into 16 exercises                         |
 | `5_goal1_scenario_analysis.ipynb` | Checks scenario labels and analyses threats, impacts and response themes       |
-| `6_CisaMitreCombining.ipynb` | 	Connects events to MITRE techniques and possible responses      |
+| `6_CisaMitreCombining_Goal2.ipynb` | 	Connects events to MITRE techniques and possible responses      |
 | `7_label_questions.ipynb` | 	Labels questions by skill and difficulty and compares labelling methods |
 | `8_recommend_exercises.ipynb` |	Recommends exercises and evaluates the recommendations |
 
@@ -89,18 +89,33 @@ for each choice. We also use TF-IDF as a simple method for comparison.
 
 ### Goal 3: Exercise recommendation
 
-Each exercise has a profile describing its threats and the skills
-and difficulty levels of its discussion questions. These features 
-are used to recommend exercises that match the user's requirements.
+Each exercise has a profile describing its threats and the skills and
+difficulty levels of its discussion questions. Question skills and
+difficulty levels are assigned using keyword rules.
 
-The fixed-score recommender ranks exercises based on how well their 
-threats, skills, and difficulty match the request. We compare it with 
-logistic regression and three simpler baselines: random recommendations, 
+The main recommender adds the proportions matching the requested threat,
+skill and difficulty with equal weights. Logistic regression is tested
+as an alternative that learns how to combine matching features.
+
+Both methods are compared with simple baselines: random ordering,
 most questions first, and threat-only matching.
 
-We evaluate the methods using Hit@3 and mean reciprocal rank (MRR). 
-These measure how often the source exercise appears in the top three 
-recommendations and how highly it is ranked.
+Evaluation uses Hit@3 and mean reciprocal rank (MRR) to measure how often
+a source exercise appears in the top three recommendations and how highly
+it is ranked.
+
+## Main results
+
+The project produced a catalogue of 16 exercises and connected scenario
+events to MITRE techniques, possible mitigations and business impacts.
+
+Operational disruption was associated with 7 of the 10 ransomware events.
+Business continuity was the most frequently identified response theme,
+appearing in 9 of 16 exercises.
+
+The main recommender retrieved an exercise containing the test question
+among its top three recommendations in 81.1% of tests, compared with
+38.3% for random ordering.
 
 ## Reproducing the analysis
 
@@ -110,12 +125,9 @@ Clone or download this repository and open a terminal in its root folder.
 
 ### 2. Install Python packages
 
-Use a Python environment with Jupyter Notebook and the following packages:
+Install the required Python packages:
 
-    python -m pip install jupyter pandas numpy matplotlib scikit-learn python-docx requests reportlab streamlit
-
-The current `requirements.txt` lists only the app dependencies, so it is
-not sufficient on its own to reproduce all notebooks.
+    python -m pip install -r requirements.txt
 
 ### 3. Run the notebooks
 
@@ -124,11 +136,12 @@ Start Jupyter from the repository root:
     jupyter notebook
 
 Open the notebooks in `notebooks/` and run them in the order listed above.
-Use **Kernel → Restart & Run All** in each notebook to clear previous variables 
-and run all cells from the beginning.
+Use **Kernel > Restart & Run All** in each notebook to clear previous
+variables and run all cells from the beginning.
 
-Generated CSV tables are saved in `data/processed/`. The additional Goal 1
-notebook saves its presentation figures in `figures/`.
+Generated CSV tables are saved in `data/processed/`. Notebook 5 exports
+the Goal 1 figures, and notebook 8 exports the recommendation comparison
+figure to `figures/`.
 
 ### 4. Run the demonstration app
 
@@ -153,6 +166,9 @@ is currently demonstrated in notebook 8 and is not integrated into the app.
 | `cisa_questions_labeled.csv` | Discussion questions with skill and difficulty labels          |
 | `goal3_exercise_dataset.csv` | Readable exercise-level summary for recommendation             |
 | `recommender_evaluation.csv` | Recommendation results compared with baselines                 |
+| `cisa_events_reviewed.csv` | Checked threat and impact labels, impact status and review notes |
+| `exercise_profiles.csv` | Numerical exercise profiles used for recommendations |
+| `learned_recommender_evaluation.csv` | Comparison of the fixed formula and trained recommender |
 
 All tables above are stored in `data/processed/`.
 
@@ -160,8 +176,9 @@ All tables above are stored in `data/processed/`.
 
 - The catalogue contains only 16 exercises from 8 selected manuals.
 - Threat labels and MITRE mappings involve manual interpretation.
-- Question skill and difficulty labels come from keyword rules and 
-  have not yet been fully manually validated.
+- Question skill and difficulty labels come from keyword rules. A sample 
+  of 20 questions was manually labelled for checking, but the full dataset 
+  has not been manually validated.
 - Recommendation evaluation checks whether the source exercise is found, 
   but does not assess other potentially suitable exercises or usefulness 
   in real training.
