@@ -179,9 +179,9 @@ All tables above are stored in `data/processed/`.
 - Question skill and difficulty labels come from keyword rules. A sample 
   of 20 questions was manually labelled for checking, but the full dataset 
   has not been manually validated.
-- Recommendation evaluation checks whether the source exercise is found, 
-  but does not assess other potentially suitable exercises or usefulness 
-  in real training.
+- The main evaluation checks whether an exercise containing the test question 
+  is found. We also evaluated 20 manually judged trainer requests, but usefulness 
+  in real training has not been tested.
 
 ## Sources
 
